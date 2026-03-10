@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Hairline Detection System</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(to right, #0f4c81, #1e90ff);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    color: white;
+}
+
+.container {
+    background: white;
+    width: 600px;
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+    text-align: center;
+    color: black;
+}
+
+h1 {
+    margin-bottom: 20px;
+    color: #0f4c81;
+}
+
+.result-box {
+    font-size: 45px;
+    font-weight: bold;
+    padding: 20px;
+    border-radius: 15px;
+    margin: 20px 0;
+    transition: 0.3s ease;
+}
+
+.pass {
+    background: #007bff;
+    color: white;
+}
+
+.fail {
+    background: #dc3545;
+    color: white;
+}
+
+.wait {
+    background: #6c757d;
+    color: white;
+}
+
+.stats {
+    font-size: 18px;
+    margin-bottom: 20px;
+}
+
+input {
+    padding: 12px;
+    width: 80%;
+    margin: 10px 0;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+}
+
+button {
+    padding: 12px 30px;
+    background: #0f4c81;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #dc3545;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🎯 Hairline Detection System</h1>
+
+    <div id="resultBox" class="result-box wait">WAITING</div>
+
+    <div class="stats">
+        PASS: <span id="pCount">0</span> |
+        NOT PASS: <span id="npCount">0</span>
+    </div>
+
+    <h3>Submit Result</h3>
+    <input type="text" id="name" placeholder="Student Name">
+    <input type="text" id="class" placeholder="Class">
+
+    <br>
+    <button onclick="submitData()">Submit</button>
+</div>
+
+<script>
+async function fetchData() {
+    const res = await fetch("http://127.0.0.1:8000/live");
+    const data = await res.json();
+
+    document.getElementById("pCount").innerText = data.p;
+    document.getElementById("npCount").innerText = data.np;
+
+    const box = document.getElementById("resultBox");
+    box.innerText = data.result;
+
+    if (data.result === "PASS") {
+        box.className = "result-box pass";
+    } else if (data.result === "NOT PASS") {
+        box.className = "result-box fail";
+    } else {
+        box.className = "result-box wait";
+    }
+}
+
+setInterval(fetchData, 1000);
+
+async function submitData() {
+    const name = document.getElementById("name").value;
+    const student_class = document.getElementById("class").value;
+
+    if (!name || !student_class) {
+        alert("Please fill in all fields");
+        return;
+    }
+
+    await fetch("http://127.0.0.1:8000/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, student_class })
+    });
+
+    alert("Saved to Google Sheet ✅");
+
+    document.getElementById("name").value = "";
+    document.getElementById("class").value = "";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+paho-mqtt
+gspread
+google-auth
+python-multipart
