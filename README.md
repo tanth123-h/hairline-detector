@@ -110,7 +110,7 @@ hairline-detector
 
 # Quick Start
 
-git clone https://github.com/YOURNAME/hairline-detector
+git clone https://github.com/tanth123-h/hairline-detector
 
 cd hairline-detector
 
